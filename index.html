@@ -345,7 +345,7 @@
   <div class="card">
     <h2><span class="qno">문항 1</span>AI 도입 우선순위 선택</h2>
     <p>제조활동과 AI 유형을 참고하여, <span class="t-where"></span> AI 도입이 <b>우선적으로 필요하다고 생각하는 칸을 <span class="minp">3</span>개 이상</b>(최대 <span class="maxp">5</span>개) 골라 주십시오.</p>
-    <p class="note">칸을 누르는 순서대로 (1), (2), (3) … 우선순위가 매겨집니다. 다시 누르면 선택이 풀리고, 아래 목록에서 순서를 바꿀 수 있습니다. 각 칸의 글은 해당 조합의 적용 사례(기업·기관)입니다.</p>
+    <p class="note">칸을 누르는 순서대로 (1), (2), (3) … 우선순위가 매겨집니다. 순서를 바꾸려면 칸을 다시 눌러 선택을 푼 뒤, 원하는 순서대로 다시 눌러 주세요. 각 칸의 글은 해당 조합의 적용 사례(기업·기관)입니다.</p>
 
     <details class="ref ref-types" open>
       <summary>AI 유형 5가지 정의와 예시</summary>
@@ -991,15 +991,6 @@ window.RESULT_IMAGES = [
     refreshPicks();
     save();
   }
-  function move(key, dir) {
-    var at = S.picks.indexOf(key);
-    var to = at + dir;
-    if (at < 0 || to < 0 || to >= S.picks.length) return;
-    S.picks.splice(at, 1);
-    S.picks.splice(to, 0, key);
-    refreshPicks();
-    save();
-  }
   function refreshPicks() {
     document.querySelectorAll('.cell').forEach(function (b) {
       var at = S.picks.indexOf(b.getAttribute('data-key'));
@@ -1024,8 +1015,6 @@ window.RESULT_IMAGES = [
           placeholder: '적용 내용 (선택)', 'aria-label': nameOf(key) + ' 적용 내용',
           oninput: function (e) { it.note = e.target.value; save(); } }),
         h('span', { class: 'tools' }, [
-          h('button', { type: 'button', class: 'icon', text: '↑', title: '순위 올리기', 'aria-label': '순위 올리기', disabled: i === 0, onclick: function () { move(key, -1); } }),
-          h('button', { type: 'button', class: 'icon', text: '↓', title: '순위 내리기', 'aria-label': '순위 내리기', disabled: i === S.picks.length - 1, onclick: function () { move(key, 1); } }),
           h('button', { type: 'button', class: 'icon', text: '×', title: '선택 취소', 'aria-label': '선택 취소', onclick: function () { toggle(key); } })
         ])
       ]));
