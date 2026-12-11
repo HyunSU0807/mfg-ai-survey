@@ -109,10 +109,16 @@
 
   /* 5×8 선택표 */
   .matrix-box { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; }
-  table.matrix { width: 100%; min-width: 1000px; border-collapse: collapse; table-layout: fixed; }
-  table.matrix th { background: var(--navy); color: #fff; font-size: 13px; padding: 9px 4px; border: 1px solid #33406a; }
-  table.matrix th.rowh { width: 74px; background: #eef0f6; color: var(--ink); border-color: var(--line); }
-  table.matrix td { border: 1px solid var(--line); padding: 0; vertical-align: top; height: 1px; }
+  /* 테두리를 합치지 않는다(separate): 합치면 왼쪽 고정 칸이 자기 테두리를 덮지 못해 뒤의 칸이 비친다. 선은 칸마다 오른쪽·아래에만 긋는다. */
+  table.matrix { width: 100%; min-width: 1000px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  table.matrix th { background: var(--navy); color: #fff; font-size: 13px; padding: 9px 4px; border: solid #33406a; border-width: 0 1px 1px 0; }
+  table.matrix th.rowh { width: 74px; background: #eef0f6; color: var(--ink); border-color: var(--line); border-right-color: var(--line-2); position: sticky; left: 0; z-index: 3; }
+  table.matrix td { border: solid var(--line); border-width: 0 1px 1px 0; padding: 0; vertical-align: top; height: 1px; }
+  table.matrix tr > :last-child { border-right: 0; }
+  table.matrix tbody tr:last-child > * { border-bottom: 0; }
+  .swipe-hint { display: none; margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+  .swipe-hint + .matrix-box { margin-top: 6px; }
+  @media (max-width: 1100px) { .swipe-hint { display: block; } }
   .cell {
     position: relative; display: block; width: 100%; height: 100%; min-height: 104px;
     font: inherit; font-size: 12.5px; line-height: 1.45; text-align: left; color: var(--ink);
@@ -122,6 +128,7 @@
   .cell:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
   .cell .org { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; }
   .cell .tname { display: none; font-weight: 700; }
+  .cell .aname { display: none; }
   .cell .rank {
     display: none; float: right; margin: -2px -2px 2px 6px; min-width: 24px; height: 24px; padding: 0 6px;
     border-radius: 999px; background: var(--pick); color: #fff; font-weight: 700; font-size: 12.5px; line-height: 24px; text-align: center;
@@ -220,16 +227,20 @@
     .bar .count .msg:empty { display: none; }
 
     /* 문항 1 */
-    .matrix-box { display: none; }
-    .mlist { display: block; margin-top: 10px; }
-    .ref-acts { display: none; }
+    /* PC와 같은 5×8 표를 좌우로 밀어서 본다. 위쪽 제목 줄이 화면 밖으로 나가도 알 수 있게 칸마다 제조활동 이름을 작게 적는다. */
+    /* 열 폭을 화면의 2.3칸쯤으로 잡아, 오른쪽에 잘린 칸이 보여 더 있다는 것을 알 수 있게 한다 */
+    table.matrix { min-width: 960px; }
+    table.matrix th.rowh { width: 62px; font-size: 12.5px; }
+    table.matrix .cell { font-size: 13px; min-height: 112px; }
+    table.matrix .cell .aname { display: block; margin-bottom: 2px; color: var(--navy-2); font-size: 11px; font-weight: 700; }
     details.ref > summary { padding: 10px 12px; }
     details.ref .in { padding: 0; }
-    .ref-types table.def { background: transparent; }
-    .ref-types table.def, .ref-types table.def tbody, .ref-types table.def tr, .ref-types table.def td { display: block; border: 0; }
-    .ref-types table.def tr:first-child { display: none; }
-    .ref-types table.def tr { padding: 9px 12px; border-top: 1px solid var(--line); }
-    .ref-types table.def td { padding: 0; }
+    details.ref table.def { background: transparent; }
+    details.ref table.def, details.ref table.def tbody, details.ref table.def tr, details.ref table.def td { display: block; border: 0; }
+    details.ref table.def tr:first-child { display: none; }
+    details.ref table.def tr { padding: 9px 12px; border-top: 1px solid var(--line); }
+    details.ref table.def td { padding: 0; }
+    .ref-acts table.def td:nth-child(2) { color: var(--muted); font-size: 13px; }
     .ref-types table.def td:nth-child(3) { color: var(--muted); font-size: 13px; }
     .ref-types table.def td:nth-child(3)::before { content: '예: '; }
 
@@ -334,6 +345,7 @@
       <div class="in"><table class="def" id="defTypes"></table></div>
     </details>
 
+    <p class="swipe-hint">표가 화면보다 넓습니다. 표를 좌우로 밀어 제조활동 8개를 모두 확인해 주세요.</p>
     <div class="matrix-box"><table class="matrix" id="matrix"></table></div>
     <div class="mlist" id="mlist"></div>
 
@@ -931,6 +943,7 @@ window.RESULT_IMAGES = [
       'aria-label': ACTS[ai].n + ', ' + TYPES[ti].n + ': ' + c[0],
       onclick: function () { toggle(key); } }, [
       h('span', { class: 'rank' }),
+      h('span', { class: 'aname', text: ACTS[ai].n }),
       h('span', { class: 'tname', text: TYPES[ti].n }),
       h('span', { class: 'ctext', text: c[0] }),
       h('span', { class: 'org', text: '(' + c[1] + ')' })
@@ -950,7 +963,7 @@ window.RESULT_IMAGES = [
     });
     m.appendChild(body);
 
-    // 좁은 화면: 제조활동 8개 묶음. 묶음마다 AI 유형 5칸이 같은 순서로 들어간다.
+    // (지금은 쓰지 않음: 모든 화면에서 위의 표를 쓴다. .mlist 는 숨겨져 있다) 제조활동 8개 묶음. 묶음마다 AI 유형 5칸이 같은 순서로 들어간다.
     var list = $('mlist');
     ACTS.forEach(function (ac, ai) {
       var d = h('div', { class: 'agroup', 'data-act': ai }, [
