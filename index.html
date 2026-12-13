@@ -65,6 +65,8 @@
   .orgs .o + .o::before { content: ' · '; }
   .card p.orgs { margin: 0; }
   .card p#contact { margin: 4px 0 0; }
+  #contact .c { display: block; }
+  #contact .c + .c { margin-top: 4px; }
   .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 
   /* 입력 */
@@ -398,7 +400,7 @@
 
 </main>
 
-<script id="boot" type="application/json">{"survey": "mfg", "title": "제조 AI 적용 우선순위 도출을 위한 전문가 설문조사", "orgLine": "중소벤처기업연구원 · 한국디지털산업협회 · 대한산업공학회", "contact": "경희대학교 정재윤 교수 (031-201-2537, jyjung@khu.ac.kr)", "minPicks": 3, "maxPicks": 5, "r": ""}</script>
+<script id="boot" type="application/json">{"survey": "mfg", "title": "제조 AI 적용 우선순위 도출을 위한 전문가 설문조사", "orgLine": "중소벤처기업연구원 · 한국디지털산업협회 · 대한산업공학회", "contact": "경희대학교 정재윤 교수 (031-201-2537, jyjung@khu.ac.kr) / 울산대학교 황규선 교수 (052-259-2175, gyusunhwang@ulsan.ac.kr)", "minPicks": 3, "maxPicks": 5, "r": ""}</script>
 <script>
 /* GitHub Pages 용 연결 코드 (build.py 가 넣음). 설문 화면 본체는 Index.html 그대로다. */
 (function () {
@@ -736,7 +738,7 @@ window.RESULT_IMAGES = [
   var BOOT = {
     survey: 'kfood', title: '',
     orgLine: '중소벤처기업연구원 · 한국디지털산업협회 · 대한산업공학회',
-    contact: '경희대학교 정재윤 교수 (031-201-2537, jyjung@khu.ac.kr)',
+    contact: '경희대학교 정재윤 교수 (031-201-2537, jyjung@khu.ac.kr) / 울산대학교 황규선 교수 (052-259-2175, gyusunhwang@ulsan.ac.kr)',
     minPicks: 3, maxPicks: 5, r: ''
   };
   try {
@@ -1190,7 +1192,8 @@ window.RESULT_IMAGES = [
   $('tBasisPre').textContent = SV.basisPre;
   $('tBasisBold').textContent = SV.basisBold;
   document.querySelectorAll('.t-where').forEach(function (e) { e.textContent = SV.where; });
-  $('contact').textContent = BOOT.contact;
+  // 문의처가 여럿(' / ' 로 나눔)이면 한 사람씩 줄을 바꿔 보여 준다.
+  String(BOOT.contact).split(/\s+\/\s+/).forEach(function (c) { if (c) $('contact').appendChild(h('span', { class: 'c', text: c })); });
   document.querySelectorAll('.minp').forEach(function (e) { e.textContent = BOOT.minPicks; });
   document.querySelectorAll('.maxp').forEach(function (e) { e.textContent = BOOT.maxPicks; });
 
